@@ -1,0 +1,93 @@
+<nz-table
+  [nzData]="renderedRows()"
+  [nzLoading]="loading()"
+  [nzBordered]="bordered()"
+  [nzSize]="size()"
+  [nzFrontPagination]="false"
+  [nzShowPagination]="false"
+  [nzScroll]="scroll()"
+  [nzWidthConfig]="columnWidths()"
+  [nzNoResult]="emptyText()"
+>
+  @if (caption()) {
+  <caption class="dynamic-table__caption">
+    {{
+      caption()
+    }}
+  </caption>
+  }
+  <thead>
+    <tr>
+      @if (selectable()) {
+      <th
+        nzShowCheckbox
+        nzWidth="48px"
+        [nzChecked]="allPageRowsSelected()"
+        [nzIndeterminate]="somePageRowsSelected()"
+        [nzDisabled]="loading() || renderedRows().length === 0"
+        [nzLabel]="selectionHeaderLabel()"
+        (nzCheckedChange)="toggleAllRows($event)"
+      ></th>
+      } @for (column of renderedColumns(); track column.keyText) {
+      <th
+        [nzAlign]="column.align"
+        [nzWidth]="column.width"
+        [nzLeft]="column.fixed === 'left'"
+        [nzRight]="column.fixed === 'right'"
+        [nzColumnKey]="column.sortKey"
+        [nzSortFn]="column.sortable ? true : null"
+        [nzShowSort]="column.sortable"
+        [nzSortOrder]="column.sortable ? getSortOrder(column.sortKey) : null"
+        (nzSortOrderChange)="onSortChange(column.sortKey, $event)"
+      >
+        {{ column.label }}
+      </th>
+      } @if (rowActions()) {
+      <th class="dynamic-table__actions" nzAlign="center">{{ actionsLabel() }}</th>
+      }
+    </tr>
+  </thead>
+  <tbody>
+    @for (row of renderedRows(); track row.key) {
+    <tr>
+      @if (selectable()) {
+      <td
+        nzShowCheckbox
+        [nzChecked]="selectedRowKeys().has(row.key)"
+        [nzDisabled]="loading()"
+        [nzLabel]="selectionRowLabel()(row.index)"
+        (nzCheckedChange)="toggleRow(row, $event)"
+      ></td>
+      } @for (cell of row.cells; track $index) {
+      <td [nzAlign]="cell.align" [nzLeft]="cell.fixed === 'left'" [nzRight]="cell.fixed === 'right'">
+        @if (cell.template) {
+        <ng-container *ngTemplateOutlet="cell.template; context: cell.context"></ng-container>
+        } @else {
+        {{ cell.value }}
+        }
+      </td>
+      } @if (rowActions(); as actions) {
+      <td class="dynamic-table__actions" nzAlign="center">
+        <ng-container *ngTemplateOutlet="actions; context: { $implicit: row.source, index: row.index }"></ng-container>
+      </td>
+      }
+    </tr>
+    }
+  </tbody>
+</nz-table>
+
+@if (pagination() && total() > 0) {
+<div class="dynamic-table__pagination">
+  <nz-pagination
+    nzResponsive
+    [nzPageIndex]="pageIndex()"
+    [nzPageSize]="pageSize()"
+    [nzTotal]="total()"
+    [nzPageSizeOptions]="mutablePageSizeOptions()"
+    [nzDisabled]="loading()"
+    [nzShowSizeChanger]="showSizeChanger()"
+    (nzPageIndexChange)="onPageIndexChange($event)"
+    (nzPageSizeChange)="onPageSizeChange($event)"
+  ></nz-pagination>
+</div>
+}

@@ -1,0 +1,26 @@
+{
+  "api": "https://payments-hub-api-dominio-pagos-dev.devpass.apap.com.do",
+  "tssRecaudoApi": "https://tss-recaudo-worker-dominio-pagos-dev.devpass.apap.com.do",
+  "apiServer": "https://payments-hub-api-dominio-pagos-dev.devpass.apap.com.do",
+  "apiLocal": "http://localhost:3001",
+  "timeout": "17000",
+  "logLevels": "debug,info,error,warn",
+  "noEncrypt": true,
+  "refillMaxAmount": 10000,
+  "regexUrl": "^(https?:\\/\\/)?([a-zA-Z0-9]([\\w-]*\\w)?(\\.\\w([\\w-]*)?)*[a-zA-Z0-9])(:\\d{1,5})?(\\/[\\w\\-\\.]+)*\\/?(\\?(&?([\\w\\-]+(=[^&#]*)?)(\\&[\\w\\-]+(=[^&#]*)?)*&?)?)?$",
+  "tweetnacl": {
+    "publicKey": "YKfGcemqpKIPNVzW4/Hb/bD6bSObGogtB1YZM9rw9jo=",
+    "privateKey": "HKt631QC6D2YDyS+gqwymtGkmcVC4lK1iUxjEGI995k="
+  },
+  "sso": {
+    "clientId": "portal-corporativo-frontend",
+    "issuer": "https://rhbk-apap-dev.apps.dev-aro.apap.com.do/auth/realms/digitalizacion",
+    "redirectUri": "",
+    "responseType": "code",
+    "scope": "openid profile email",
+    "requireHttps": false,
+    "showDebugInformation": true,
+    "disableAtHashCheck": true,
+    "refreshInterval": "28000"
+  }
+}

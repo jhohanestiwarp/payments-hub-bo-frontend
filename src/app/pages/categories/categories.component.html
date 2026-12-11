@@ -1,0 +1,169 @@
+<nz-card nzTitle="Mantenimiento Categor&iacute;as" [nzExtra]="btnCreate">
+  <ng-template #btnCreate>
+    @if (permission.CREATE) {
+      <button nz-button nzBlock nzType="primary" nzLoading="false" (click)="onCreateClick()">
+        <i nz-icon nzType="plus" nzTheme="outline"></i>
+        Nueva Categor&iacute;a
+      </button>
+    }
+  </ng-template>
+  <nz-spin nzSize="large" [nzSpinning]="loadingTable">
+    <!-- [nzLoading]="loadingTable" -->
+    <nz-table #columnTable [nzData]="tableData()" nzSize="small" [nzBordered]="true" nzFrontPagination="false">
+      <thead>
+        <tr>
+          @for (col of tableColumns; track col) {
+            <th [nzAlign]="col.cellAlign || null">{{ col.label || col.key }}</th>
+          }
+          @if (permission.UPDATE || permission.DELETE) {
+            <th nzAlign="center">Acciones</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (item of tableData(); track item) {
+          <tr>
+            @for (col of tableColumns; track col) {
+              <td [nzAlign]="col.cellAlign || null">
+                {{ col.cellValue ? col.cellValue(item) : item[col.key] }}
+              </td>
+            }
+            @if (permission.UPDATE || permission.DELETE) {
+              <td nzAlign="center">
+                @if (permission.UPDATE) {
+                  <nz-space>
+                    <button
+                      *nzSpaceItem
+                      nz-button
+                      nzType="primary"
+                      nzSize="small"
+                      nzShape="circle"
+                      nz-tooltip
+                      nzTooltipTitle="Editar"
+                      (click)="onEditClick(item)"
+                      >
+                      <i nz-icon nzType="edit" nzTheme="fill"></i>
+                    </button>
+                  </nz-space>
+                }
+                @if (permission.DELETE) {
+                  <nz-space>
+                    <button
+                      *nzSpaceItem
+                      nz-button
+                      nzDanger
+                      nzType="primary"
+                      nzSize="small"
+                      nzShape="circle"
+                      nz-tooltip
+                      nzTooltipTitle="Eliminar"
+                      (click)="onDeleteClick(item)"
+                      [nzLoading]="item.deleting"
+                      [disabled]="item.deleting"
+                      >
+                      <i nz-icon nzType="delete" nzTheme="fill"></i>
+                    </button>
+                  </nz-space>
+                }
+              </td>
+            }
+          </tr>
+        }
+      </tbody>
+    </nz-table>
+
+    <nz-pagination
+      [nzPageIndex]="pageNo"
+      (nzPageIndexChange)="pageNoChange($event)"
+      [nzTotal]="totalRow"
+      nzShowSizeChanger
+      [nzPageSize]="pageSize"
+      (nzPageSizeChange)="pageSizeChange($event)"
+      [nzPageSizeOptions]="pageSizeOptions"
+      [nzDisabled]="loadingTable"
+      nzResponsive="true"
+    ></nz-pagination>
+  </nz-spin>
+
+  <!-- Modal to create/edit -->
+  <nz-modal [(nzVisible)]="isModalVisible" [nzTitle]="titleModal" (nzOnCancel)="handleClose()" nzWidth="600px">
+    <ng-container *nzModalContent>
+      <form nzLayout="vertical" nz-form [formGroup]="modalForm">
+        <div nz-row [nzGutter]="8">
+          @if (currentItem.id) {
+            <div nz-col nzSm="24" nzMd="12">
+              <nz-form-item>
+                <nz-form-label nzRequired="true">ID:</nz-form-label>
+                <nz-form-control>
+                  <nz-input-group>
+                    <input formControlName="id" nz-input />
+                  </nz-input-group>
+                </nz-form-control>
+              </nz-form-item>
+            </div>
+          }
+          <div nz-col nzSm="24" nzMd="12">
+            <nz-form-item>
+              <nz-form-label nzRequired="true">C&oacute;digo:</nz-form-label>
+              <nz-form-control>
+                <nz-input-group>
+                  <input formControlName="code" nz-input autocomplete="off" />
+                </nz-input-group>
+              </nz-form-control>
+            </nz-form-item>
+          </div>
+        </div>
+        <div nz-row [nzGutter]="8">
+          <div nz-col nzSm="24" nzMd="12">
+            <nz-form-item>
+              <nz-form-label nzRequired="true">Descripci&oacute;n:</nz-form-label>
+              <nz-form-control>
+                <nz-input-group>
+                  <input nz-input formControlName="description" autocomplete="off" />
+                </nz-input-group>
+              </nz-form-control>
+            </nz-form-item>
+          </div>
+          <div nz-col nzSm="24" nzMd="12">
+            <nz-form-item>
+              <nz-form-label nzRequired="true">No. de Orden:</nz-form-label>
+              <nz-form-control>
+                <nz-input-group>
+                  <input nz-input formControlName="orderNo" type="number" />
+                </nz-input-group>
+              </nz-form-control>
+            </nz-form-item>
+          </div>
+        </div>
+        @if (currentItem.id) {
+          <div nz-row [nzGutter]="8">
+            <div nz-col nzSm="24" nzMd="12">
+              <nz-form-item>
+                <nz-form-label>Disponible para Pagos:</nz-form-label>
+                <nz-form-control>
+                  <nz-switch formControlName="isActive"></nz-switch>
+                </nz-form-control>
+              </nz-form-item>
+            </div>
+          </div>
+        }
+        <app-audit-fields [auditForm]="disabledForm"></app-audit-fields>
+      </form>
+    </ng-container>
+    <ng-template [nzModalFooter]>
+      <button nz-button nzType="default" (click)="handleClose()">Cerrar</button>
+      @if (permission.UPDATE || permission.CREATE) {
+        <button
+          nz-button
+          nzType="primary"
+          (click)="onSaveClick()"
+          [nzLoading]="itemLoading"
+          [disabled]="!modalForm.valid || currentItem.deleting"
+          >
+          Guardar
+        </button>
+      }
+    </ng-template>
+  </nz-modal>
+  <!-- Modal to create/edit -->
+</nz-card>

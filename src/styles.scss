@@ -1,0 +1,45 @@
+/* You can add global styles to this file, and also import other style files */
+
+@import "../node_modules/ng-zorro-antd/src/ng-zorro-antd.min.css";
+@import "./assets/scss/global.scss";
+
+.ant-radio-inner {
+  &:after {
+    height: 26px !important;
+    width: 26px !important;
+    left: 3px;
+    top: 3px;
+    background-color: #004682 !important;
+  }
+}
+.ant-radio-group {
+  margin: 10px;
+}
+.ant-btn-primary {
+  background-color: #004682;
+  border-color: #004682;
+  color: #fff;
+  margin: 0px 5px 0px 5px;
+}
+.ant-pagination-jump-next .ant-pagination-item-container .ant-pagination-item-ellipsis,
+.ant-pagination-jump-prev .ant-pagination-item-container .ant-pagination-item-ellipsis {
+  top: -30px;
+}
+.ant-btn {
+  margin-left: 5px;
+}
+.ant-select-multiple .ant-select-selector {
+  background-color: #fff;
+  border: 1px solid #edf2f9 !important;
+  border-radius: 0.25rem !important;
+  padding: 1px 0.5rem;
+  min-height: 2.6625rem;
+}
+
+.ant-select-single.ant-select{
+  min-height: 2.6625rem;
+}
+
+.w-100 {
+  width: 100% !important;
+}

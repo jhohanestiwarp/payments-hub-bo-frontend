@@ -1,0 +1,89 @@
+<div class="side-nav">
+  <nz-sider
+      class="menu-sidebar"
+      nzCollapsible
+      nzWidth="256px"
+      nzBreakpoint="md"
+      nzCollapsible
+      [(nzCollapsed)]="isFolded"
+      [nzTrigger]="null"
+    >
+      <ul nz-menu nzTheme="dark" nzMode="inline"  [nzInlineCollapsed]="isFolded">
+        <ng-container
+          *ngTemplateOutlet="menuTpl; context: { $implicit: dataMenu }"
+        ></ng-container>
+        <ng-template #menuTpl let-dataMenu>
+          @for (menu of dataMenu; track menu) {
+            @if(menu.submenu.length === 0 && menu.active) {
+                <li
+                  nz-menu-item
+                  nzMatchRouter
+                  nz-tooltip
+                  nzTooltipPlacement="right"
+                  [nzTooltipTitle]="menu.tooltip"
+                  nzMouseEnterDelay="1.8"
+                >
+                  <a
+                    (click)="menuClick(menu)"
+                    [ngStyle]="{ 'padding-left': getSideNavItemSpace(menu.level) }"
+                  >
+                  @if(menu.iconType === 'nzIcon'){
+                    <i nz-icon [nzType]="menu.icon" [nzTheme]="menu.iconTheme"></i>
+                  }
+                  @if(menu.iconType === 'fontawesome'){
+                    <i
+                      class="m-r-10"
+                      [ngClass]="[menu.iconTheme, menu.icon]"
+                    ></i>
+                  }
+                  <span class="nav-text">{{menu.label}}</span>
+                  </a>
+                </li>
+              }
+
+              @if(menu.submenu.length > 0 && menu.active) {
+                <li nz-submenu [nzTitle]="submenuTitleTpl" >
+                  <span
+                    title
+                    [ngStyle]="{ 'padding-left': getSideNavItemSpace(menu.level) }"
+                  >
+                  @if(menu.iconType === 'nzIcon'){
+                    <i nz-icon [nzType]="menu.icon" [nzTheme]="menu.iconTheme"></i>
+                  }
+                  @if(menu.iconType === 'fontawesome'){
+                    <i
+                      class="m-r-10"
+                      [ngClass]="[menu.iconTheme, menu.icon]"
+                    ></i>
+                  }
+                  <span class="nav-text">{{menu.label}}</span>
+                  </span>
+
+                  <ul>
+                    <ng-container
+                      *ngTemplateOutlet="
+                        menuTpl;
+                        context: { $implicit: menu.submenu}
+                      "
+                    >
+                    </ng-container>
+                  </ul>
+                </li>
+              }
+              <ng-template #submenuTitleTpl>
+                @if(menu.iconType === 'nzIcon'){
+                  <i nz-icon [nzType]="menu.icon" [nzTheme]="menu.iconTheme"></i>
+                }
+                @if(menu.iconType === 'fontawesome'){
+                  <i
+                    class="m-r-10"
+                    [ngClass]="[menu.iconTheme, menu.icon]"
+                  ></i>
+                }
+                <span class="nav-text">{{menu.label}}</span>
+              </ng-template>
+          }
+        </ng-template>
+      </ul>
+    </nz-sider>
+</div>

@@ -1,0 +1,52 @@
+<nz-sider
+  class="menu-sidebar"
+  nzWidth="256px"
+  nzBreakpoint="md"
+  [nzTrigger]="null"
+>
+  <ul nz-menu nzTheme="light" nzMode="inline">
+    <ng-container
+      *ngTemplateOutlet="menuTpl; context: { $implicit: modulesItems }"
+    ></ng-container>
+    <ng-template #menuTpl let-dataMenu>
+        @for (menu of dataMenu; track menu) {
+          @if(menu.active){
+            <li
+            nz-menu-item
+            nzMatchRouter
+            nz-tooltip
+            nzTooltipPlacement="right"
+            [nzTooltipTitle]="menu.tooltip"
+            nzMouseEnterDelay="1.8"
+          >
+            <a href="{{ menu.link }}" target="_blank">
+              @if(menu.iconType === 'nzIcon'){
+                <i nz-icon [nzType]="menu.icon" [nzTheme]="menu.iconTheme"></i>                
+              }
+              @if(menu.iconType === 'fontawesome'){
+                <i
+                  class="m-r-10"
+                  [ngClass]="[menu.iconTheme, menu.icon]"
+                ></i>
+              }
+              <span class="nav-text">{{ menu.label }}</span>
+            </a>
+          </li>
+          }
+        }
+    </ng-template>
+    <div class="row pt-3">
+      <div class="col-lg-4 text-center" *ngFor="let item of monoFrontendItems">
+        <a [href]="item.link" target="_blank" rel="noopener noreferrer">
+          <i
+            nz-icon
+            [nzType]="item.icon"
+            theme="outline"
+            class="font-size-40 color-module"
+          ></i>
+          <span class="color-module">{{ item.label }}</span>
+        </a>
+      </div>
+    </div>
+  </ul>
+</nz-sider>
