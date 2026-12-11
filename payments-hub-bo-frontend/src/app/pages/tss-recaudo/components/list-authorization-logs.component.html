@@ -1,0 +1,50 @@
+<app-dynamic-table
+  [data]="data()"
+  [columns]="columns()"
+  [trackBy]="trackBy"
+  [loading]="dataLoading()"
+  [pageIndex]="query().pageIndex"
+  [pageSize]="query().pageSize"
+  [total]="dataTotal()"
+  [pageSizeOptions]="[5, 10, 25, 50]"
+  [rowActions]="actions"
+  (queryChange)="loadData($event)"
+></app-dynamic-table>
+<!-- Actions template for the dynamic table -->
+<ng-template #actions let-row let-index="index">
+  <button nz-button nzSize="small" nzType="primary" (click)="showModal(row)">
+    <nz-icon nzType="eye" nzTheme="outline" />
+    Ver Detalles
+  </button>
+</ng-template>
+<!-- Status template for the dynamic table -->
+<ng-template #statusTemplate let-row>
+  @if(row.status == 'failed'){
+  <nz-tag nzColor="red">
+    {{ getStatus(row.status) }}
+  </nz-tag>
+  }@else if(row.status == 'processing'){
+  <nz-tag nzColor="orange">
+    {{ getStatus(row.status) }}
+  </nz-tag>
+  }@else if(row.status == 'completed'){
+  <nz-tag nzColor="green">
+    {{ getStatus(row.status) }}
+  </nz-tag>
+  }@else{
+  {{ getStatus(row.status) }}
+  }
+</ng-template>
+
+<nz-modal
+  [nzVisible]="isVisible()"
+  [nzFooter]="null"
+  nzTitle="Detalle del log #{{ rowData()?.id }}"
+  (nzOnCancel)="handleCancel()"
+  nzCancelText="Cerrar"
+  nzWidth="680px"
+>
+  <ng-container *nzModalContent>
+    <app-dynamic-form [fields]="fields()" layout="vertical" [gutter]="4"></app-dynamic-form>
+  </ng-container>
+</nz-modal>

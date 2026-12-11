@@ -1,0 +1,76 @@
+<!-- audit-fields.component.html -->
+<form [formGroup]="auditForm">
+  @if (auditForm.value.id) {
+    <div nz-row [nzGutter]="8">
+      <div nz-col nzSm="24" nzMd="12">
+        <nz-form-item>
+          <nz-form-label>Fecha de Creaci&oacute;n:</nz-form-label>
+          <nz-form-control>
+            <nz-input-group>
+              <nz-date-picker class="w-100" formControlName="createdAt" [nzFormat]="datetimeFormat"
+                nzDisabled></nz-date-picker>
+            </nz-input-group>
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+      <div nz-col nzSm="24" nzMd="12">
+        <nz-form-item>
+          <nz-form-label>Usuario Creador:</nz-form-label>
+          <nz-form-control>
+            <nz-input-group>
+              <input nz-input formControlName="createdBy" />
+            </nz-input-group>
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+    </div>
+    <div nz-row [nzGutter]="8">
+      <div nz-col nzSm="24" nzMd="12">
+        <nz-form-item>
+          <nz-form-label>Fecha de Modificaci&oacute;n:</nz-form-label>
+          <nz-form-control>
+            <nz-input-group>
+              <nz-date-picker class="w-100" formControlName="updatedAt" [nzFormat]="datetimeFormat"
+                nzDisabled></nz-date-picker>
+            </nz-input-group>
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+      <div nz-col nzSm="24" nzMd="12">
+        <nz-form-item>
+          <nz-form-label>Usuario Modificador:</nz-form-label>
+          <nz-form-control>
+            <nz-input-group>
+              <input nz-input formControlName="updatedBy" />
+            </nz-input-group>
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+    </div>
+  }
+  @if (auditForm.value.deletedAt) {
+    <div nz-row [nzGutter]="8">
+      <div nz-col nzSm="24" nzMd="12">
+        <nz-form-item>
+          <nz-form-label>Fecha de Eliminaci&oacute;n:</nz-form-label>
+          <nz-form-control>
+            <nz-input-group>
+              <nz-date-picker class="w-100" formControlName="deletedAt" [nzFormat]="datetimeFormat"
+                nzDisabled></nz-date-picker>
+            </nz-input-group>
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+      <div nz-col nzSm="24" nzMd="12">
+        <nz-form-item>
+          <nz-form-label nzRequired="true">Usuario Eliminador:</nz-form-label>
+          <nz-form-control>
+            <nz-input-group>
+              <input nz-input formControlName="deletedBy" />
+            </nz-input-group>
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+    </div>
+  }
+</form>

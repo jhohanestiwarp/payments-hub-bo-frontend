@@ -1,0 +1,26 @@
+trigger:
+  - main
+
+resources:
+  repositories:
+    - repository: templates
+      type: git
+      name: "Automatizaciones TI/pipelines-devops"
+      ref: refs/heads/main
+
+variables:
+  - group: globals
+  - template: npm/variables/vars.yml@templates
+
+pool:
+  vmImage: "ubuntu-latest"
+
+stages:
+  - template: npm/stages/ci-pipeline-stage.yml@templates
+    parameters:
+      containerRegistry: $(containerRegistry)
+      sonarQubeServiceName: $(sonarQubeServiceName)
+      repositoryName: "payments-hub-bo-frontend"
+      package: "angular"
+      nodeVersion: "22.12"
+

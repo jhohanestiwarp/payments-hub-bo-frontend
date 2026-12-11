@@ -1,0 +1,221 @@
+<nz-card nzTitle="Mantenimiento Facturadores" [nzExtra]="btnCreate">
+  <ng-template #btnCreate>
+    @if (permission.CREATE) {
+      <button nz-button nzBlock nzType="primary" [nzLoading]="itemLoading"
+        (click)="onCreateClick()">
+        <i nz-icon nzType="plus" nzTheme="outline"></i>
+        Nuevo Facturador
+      </button>
+    }
+  </ng-template>
+  <nz-spin nzSize="large" [nzSpinning]="loadingTable">
+    <!-- [nzLoading]="loadingTable" -->
+    <nz-table #columnTable [nzData]="tableData()" nzSize="small" [nzBordered]="true" nzFrontPagination="false">
+      <thead>
+        <tr>
+          @for (col of tableColumns; track col) {
+            <th [nzAlign]="col.cellAlign || null">{{ col.label || col.key }}</th>
+          }
+          @if (permission.UPDATE || permission.DELETE) {
+            <th nzAlign="center">Acciones</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (item of tableData(); track item) {
+          <tr>
+            @for (col of tableColumns; track col) {
+              <td [nzAlign]="col.cellAlign || null">
+                {{ col.cellValue ? col.cellValue(item) : item[col.key] }}
+              </td>
+            }
+            @if (permission.UPDATE || permission.DELETE) {
+              <td nzAlign="center">
+                <nz-space>
+                  <button *nzSpaceItem nz-button nzType="primary" nzSize="small" nzShape="circle" nz-tooltip
+                    [nzTooltipTitle]="permission.UPDATE ? 'Editar' : 'Ver detalles'" (click)="onEditClick(item)">
+                    <i nz-icon [nzType]="permission.UPDATE ? 'edit' : 'eye'" nzTheme="fill"></i>
+                  </button>
+                </nz-space>
+                @if (permission.DELETE) {
+                  <nz-space>
+                    <button *nzSpaceItem nz-button nzDanger nzType="primary" nzSize="small" nzShape="circle" nz-tooltip
+                      nzTooltipTitle="Eliminar" (click)="onDeleteClick(item)" [nzLoading]="item.deleting"
+                      [disabled]="item.deleting">
+                      <i nz-icon nzType="delete" nzTheme="fill"></i>
+                    </button>
+                  </nz-space>
+                }
+              </td>
+            }
+          </tr>
+        }
+      </tbody>
+    </nz-table>
+
+    <nz-pagination [nzPageIndex]="pageNo" (nzPageIndexChange)="pageNoChange($event)" [nzTotal]="totalRow"
+      nzShowSizeChanger [nzPageSize]="pageSize" (nzPageSizeChange)="pageSizeChange($event)"
+    [nzPageSizeOptions]="pageSizeOptions" [nzDisabled]="loadingTable" nzResponsive="true"></nz-pagination>
+  </nz-spin>
+
+  <!-- Modal to create/edit -->
+  <nz-modal [(nzVisible)]="isModalVisible" [nzTitle]="titleModal" (nzOnCancel)="handleClose()" nzWidth="700px">
+    <ng-container *nzModalContent>
+      <form nzLayout="vertical" nz-form [formGroup]="modalForm">
+        <nz-row [nzGutter]="8">
+          @if (currentItem.id) {
+            <nz-col nzSm="24" nzMd="12">
+              <nz-form-item>
+                <nz-form-label nzRequired="true">ID:</nz-form-label>
+                <nz-form-control>
+                  <nz-input-group>
+                    <input nz-input formControlName="id" />
+                  </nz-input-group>
+                </nz-form-control>
+              </nz-form-item>
+            </nz-col>
+          }
+          <nz-col nz-col nzSm="24" nzMd="12">
+            <nz-form-item>
+              <nz-form-label nzRequired="true">C&oacute;digo:</nz-form-label>
+              <nz-form-control>
+                <nz-input-group>
+                  <input nz-input formControlName="code" autocomplete="off" />
+                </nz-input-group>
+              </nz-form-control>
+            </nz-form-item>
+          </nz-col>
+        </nz-row>
+        <nz-row [nzGutter]="8">
+          <nz-col nzSm="24" nzMd="12">
+            <nz-form-item>
+              <nz-form-label nzRequired="true">Descripci&oacute;n:</nz-form-label>
+              <nz-form-control>
+                <nz-input-group>
+                  <input nz-input formControlName="description" autocomplete="off" />
+                </nz-input-group>
+              </nz-form-control>
+            </nz-form-item>
+          </nz-col>
+          <nz-col nzSm="24" nzMd="12">
+            <nz-form-item>
+              <nz-form-label nzRequired="true">No. de Orden:</nz-form-label>
+              <nz-form-control>
+                <nz-input-group>
+                  <input nz-input formControlName="orderNo" type="number" />
+                </nz-input-group>
+              </nz-form-control>
+            </nz-form-item>
+          </nz-col>
+        </nz-row>
+        <nz-row [nzGutter]="8">
+          <nz-col nzXs="24">
+            <nz-form-item>
+              <nz-form-label nzRequired="true">Categor&iacute;a:</nz-form-label>
+              <nz-form-control>
+                <nz-select nzShowSearch nzMode="default" formControlName="categoryId"
+                  nzPlaceHolder="Seleccione una categor&iacute;a">
+                  @for (c of categories(); track c) {
+                    <nz-option [nzValue]="c.id" [nzLabel]="c.description" [nzDisabled]="!!c.deletedAt"></nz-option>
+                  }
+                </nz-select>
+              </nz-form-control>
+            </nz-form-item>
+          </nz-col>
+        </nz-row>
+        <nz-row [nzGutter]="8">
+          @if (currentItem.id) {
+            <nz-col nzSm="24" nzMd="12">
+              <nz-form-item>
+                <nz-form-label>Disponible para Pagos:</nz-form-label>
+                <nz-form-control>
+                  <nz-switch formControlName="isActive"></nz-switch>
+                </nz-form-control>
+              </nz-form-item>
+            </nz-col>
+          }
+          <nz-col nzSm="24" nzMd="12">
+            <nz-form-item>
+              <nz-form-label>S&oacute;lo Recargas:</nz-form-label>
+              <nz-form-control>
+                <nz-switch formControlName="refillOnly"></nz-switch>
+              </nz-form-control>
+            </nz-form-item>
+          </nz-col>
+        </nz-row>
+        <nz-row [nzGutter]="8">
+          <nz-col nzSm="24" nzMd="12">
+            <nz-form-item>
+              <nz-form-label>Disponible para Individuos:</nz-form-label>
+              <nz-form-control>
+                <nz-switch formControlName="forIndividuals" ></nz-switch>
+              </nz-form-control>
+            </nz-form-item>
+          </nz-col>
+          <nz-col nzSm="24" nzMd="12">
+            <nz-form-item>
+              <nz-form-label>Disponible para Empresas:</nz-form-label>
+              <nz-form-control>
+                <nz-switch formControlName="forBusinesses"></nz-switch>
+              </nz-form-control>
+            </nz-form-item>
+          </nz-col>
+        </nz-row>
+        <nz-row [nzGutter]="8">
+          <nz-col nzSm="24" nzMd="12">
+            <nz-form-item>
+              <nz-form-label nzRequired="true">Alias del Contrato:</nz-form-label>
+              <nz-form-control>
+                <nz-input-group>
+                  <input nz-input formControlName="contractLabel" autocomplete="off" />
+                </nz-input-group>
+              </nz-form-control>
+            </nz-form-item>
+          </nz-col>
+          <nz-col nzSm="24" nzMd="12">
+            <nz-form-item>
+              <nz-form-label nzRequired="true">RegExp Validador del Contrato:</nz-form-label>
+              <nz-form-control>
+                <nz-input-group>
+                  <input nz-input formControlName="contractValidator" autocomplete="off" />
+                </nz-input-group>
+              </nz-form-control>
+            </nz-form-item>
+          </nz-col>
+        </nz-row>
+        <nz-row [nzGutter]="8">
+          <nz-col nzXs="24">
+            <nz-form-item>
+              <nz-form-label nzRequired="true">Metadatos:</nz-form-label>
+              <nz-form-control>
+                <textarea nz-input formControlName="meta"></textarea>
+              </nz-form-control>
+            </nz-form-item>
+          </nz-col>
+        </nz-row>
+        <app-audit-fields [auditForm]="disabledForm"></app-audit-fields>
+      </form>
+      <div class="text-center">
+        @if (currentItem.id) {
+          <button nz-button nzType="default" (click)="handleClose()">Cerrar</button>
+        }
+        @if ((permission.UPDATE || permission.CREATE) && !currentItem.deleting) {
+          <button nz-button nzType="primary" (click)="onSaveClick()"
+          [nzLoading]="itemLoading" [disabled]="!modalForm.valid">Guardar</button>
+        }
+      </div>
+      @if (currentItem.id) {
+        <div>
+          <hr />
+          <h3>Proveedores relacionados:</h3>
+          <app-biller-to-providers from="billers" [parentItem]="currentItem"
+          [screenComponent]="this"></app-biller-to-providers>
+        </div>
+      }
+    </ng-container>
+    <ng-template [nzModalFooter]>
+      <button nz-button nzType="default" (click)="handleClose()">Cerrar</button>
+    </ng-template>
+  </nz-modal>
+  <!-- Modal to create/edit -->
+</nz-card>

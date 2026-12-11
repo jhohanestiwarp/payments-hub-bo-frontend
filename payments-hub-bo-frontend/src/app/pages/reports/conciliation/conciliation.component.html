@@ -1,0 +1,214 @@
+<nz-spin [nzSpinning]="loadingData" nzTip="Cargando...">
+  <nz-card nzTitle="Reporte de Conciliaci&oacute;n" [nzExtra]="toggleFilterTemplate">
+    <nz-space nzDirection="vertical" [nzSize]="1" class="w-100">
+      <div *nzSpaceItem>
+        <form nzLayout="vertical" nz-form [formGroup]="filterForm!" (ngSubmit)="submitFilterForm()">
+          <nz-row [nzGutter]="8" [@collapseAnimation]="isCollapse ? 'expanded' : 'collapsed'" style="overflow: hidden">
+            <nz-col nzLg="6" nzMd="12">
+              <nz-form-item>
+                <nz-form-label>Fecha</nz-form-label>
+                <nz-form-control [nzErrorTip]="'El campo rango de fechas es requerido.'">
+                  <nz-input-group>
+                    <nz-range-picker formControlName="rangeDate" nzFormat="dd-MM-yyyy" class="w-100"></nz-range-picker>
+                  </nz-input-group>
+                </nz-form-control>
+              </nz-form-item>
+            </nz-col>
+            <nz-col nzLg="6" nzMd="12">
+              <nz-form-item>
+                <nz-form-label>Facturador</nz-form-label>
+                <nz-form-control>
+                  <nz-input-group>
+                    <nz-select
+                      nzShowSearch
+                      nzAllowClear
+                      nzPlaceHolder="Seleccionar un facturador"
+                      formControlName="billerId"
+                      class="w-100"
+                    >
+                      <nz-option nzLabel="Todos" nzValue="all" selected></nz-option>
+                      @for (biller of billers; track biller.id) {
+                      <nz-option nzLabel="{{ biller.description }}" nzValue="{{ biller.id }}"></nz-option>
+                      }
+                    </nz-select>
+                  </nz-input-group>
+                </nz-form-control>
+              </nz-form-item>
+            </nz-col>
+            <nz-col nzLg="6" nzMd="12">
+              <nz-form-item>
+                <nz-form-label>Categor&iacute;a</nz-form-label>
+                <nz-form-control>
+                  <button
+                    nz-button
+                    type="button"
+                    nz-dropdown
+                    [nzTrigger]="'click'"
+                    [nzDropdownMenu]="nzDropdownCategory"
+                    [nzClickHide]="false"
+                    class="w-100 text-start d-flex justify-content-between align-items-center"
+                  >
+                    <span>{{ getCategoryFilterLabel() }}</span>
+                    <span nz-icon nzType="down"></span>
+                  </button>
+                  <nz-dropdown-menu #nzDropdownCategory="nzDropdownMenu">
+                    <ul nz-menu class="category-dropdown-list">
+                      <li nz-menu-item>
+                        <span
+                          nz-checkbox
+                          [nzChecked]="areAllCategoriesSelected()"
+                          (nzCheckedChange)="onAllCategoriesCheckedChange($event)"
+                        >
+                          Todas
+                        </span>
+                      </li>
+                      <li nz-menu-divider></li>
+                      @for (category of categories; track category.id) {
+                      <li nz-menu-item>
+                        <span
+                          nz-checkbox
+                          [nzChecked]="isCategorySelected(category.id)"
+                          (nzCheckedChange)="onCategoryCheckedChange(category.id, $event)"
+                        >
+                          {{ category.description }}
+                        </span>
+                      </li>
+                      }
+                    </ul>
+                  </nz-dropdown-menu>
+                </nz-form-control>
+              </nz-form-item>
+            </nz-col>
+            <nz-col nzLg="6" nzMd="24">
+              <nz-form-item>
+                <nz-form-label>&nbsp;</nz-form-label>
+                <nz-form-control>
+                  <button
+                    nz-button
+                    nzType="primary"
+                    [disabled]="filterForm?.invalid || loadingData"
+                    type="submit"
+                    [nz-tooltip]="
+                      !this.filterForm?.value.rangeDate ? 'Por favor seleccione un rango de fecha válido.' : ''
+                    "
+                  >
+                    <i nz-icon nzType="filter" nzTheme="outline"></i>
+                    Filtrar
+                  </button>
+
+                  <button
+                    nz-button
+                    nzType="default"
+                    type="button"
+                    [disabled]="loadingData"
+                    (click)="clearFilterForm()"
+                  >
+                    <i nz-icon nzType="clear" nzTheme="outline"></i>
+                    Limpiar
+                  </button>
+
+                  <button
+                    nz-button
+                    type="button"
+                    nz-dropdown
+                    [nzTrigger]="'click'"
+                    [nzDropdownMenu]="nzDropdownExportType"
+                    [disabled]="filterForm?.invalid || loadingData || tableData.length === 0"
+                    [nz-tooltip]="
+                      !this.filterForm?.value.rangeDate ? 'Por favor seleccione un rango de fecha válido.' : ''
+                    "
+                  >
+                    <i nz-icon nzType="download" nzTheme="outline"></i>
+                    Exportar
+                    <span nz-icon nzType="down"></span>
+                  </button>
+                  <nz-dropdown-menu #nzDropdownExportType="nzDropdownMenu">
+                    <ul nz-menu>
+                      <li nz-menu-item>
+                        <a (click)="exportReport('csv')">
+                          <i nz-icon nzType="file" nzTheme="outline"></i>
+                          CSV
+                        </a>
+                      </li>
+                      <li nz-menu-item>
+                        <a (click)="exportReport('xlsx')">
+                          <i nz-icon nzType="file-excel" nzTheme="outline"></i>
+                          Excel
+                        </a>
+                      </li>
+                    </ul>
+                  </nz-dropdown-menu>
+                </nz-form-control>
+              </nz-form-item>
+            </nz-col>
+          </nz-row>
+        </form>
+      </div>
+      <div *nzSpaceItem>
+        <nz-table 
+          [nzData]="tableData" 
+          nzSize="small" 
+          [nzBordered]="true" 
+          nzFrontPagination="false"
+          [nzScroll]="{ x: '1100px' }"
+        >
+          <thead>
+            <tr style="font-size: 12px;">
+              <th nzLeft nzAlign="center">ID</th>
+              <th nzLeft nzAlign="center">Referencia(FT/Autorizaci&oacute;n)</th>
+              <th nzAlign="center">Estatus</th>
+              <th nzAlign="center">Categor&iacute;a</th>
+              <th nzAlign="center">Tipo de Transacci&oacute;n</th>
+              <th nzAlign="center">Comercio</th>
+              <th nzAlign="center">No. de Contrato</th>
+              <th nzAlign="center">Fecha/Hora</th>
+              <th nzAlign="center">Monto</th>
+              <th nzAlign="center">Cuenta de Origen</th>
+              <th nzAlign="center">Tipo de Cuenta</th>
+              <th nzAlign="center">No. de Identificaci&oacute;n</th>
+              <th nzAlign="center">Canal</th>
+              <th nzAlign="center">Usuario</th>
+            </tr>
+          </thead>
+          <tbody style="font-size: 12px;">
+            @for (item of tableData; track item.id) {
+            <tr>
+              <td nzLeft >{{ item.id }}</td>
+              <td nzLeft >{{ item.transactionFT }}</td>
+              <td>{{ item.status }}</td>
+              <td>{{ item.category }}</td>
+              <td>{{ item.transactionType }}</td>
+              <td>{{ item.billerId + ' - ' + item.billerName }}</td>
+              <td>{{ item.contractId }}</td>
+              <td>{{ item.date | date:dateFormat }}</td>
+              <td nzAlign="right">{{ item.amount | currency }}</td>
+              <td>{{ item.sourceAccount }}</td>
+              <td>{{ item.sourceAccountType }}</td>
+              <td>{{ item.identificationNumber }}</td>
+              <td>{{ item.channel }}</td>
+              <td>{{ item.user }}</td>
+            </tr>
+            }
+          </tbody>
+        </nz-table>
+        <nz-pagination
+          [nzPageIndex]="pageNo"
+          (nzPageIndexChange)="pageNoChange($event)"
+          [nzTotal]="totalRow"
+          nzShowSizeChanger
+          [nzPageSize]="pageSize"
+          (nzPageSizeChange)="pageSizeChange($event)"
+          [nzPageSizeOptions]="pageSizeOptions"
+          [nzDisabled]="loadingData"
+          nzResponsive="true"
+        ></nz-pagination>
+      </div>
+    </nz-space>
+  </nz-card>
+  <ng-template #toggleFilterTemplate>
+    <button nz-button nzType="link" (click)="toggleFilter()">
+      {{ isCollapse ? 'Ocultar Filtros' : 'Mostrar Filtros' }}
+      <i nz-icon [nzType]="isCollapse ? 'down' : 'up'" nzTheme="outline"></i>
+    </button>
+  </ng-template>
+</nz-spin>

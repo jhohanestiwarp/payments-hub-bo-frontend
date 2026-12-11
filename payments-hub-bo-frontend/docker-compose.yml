@@ -1,0 +1,8 @@
+version: '3'
+services:
+  event:
+    container_name: payments-hub-bo-frontend
+    restart: always
+    build: .
+    ports:
+      - 4200:4200

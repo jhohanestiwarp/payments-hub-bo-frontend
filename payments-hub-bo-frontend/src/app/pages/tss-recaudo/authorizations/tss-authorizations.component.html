@@ -1,0 +1,65 @@
+<nz-card nzTitle="Autorizaciones">
+  <div nz-flex nzGap="middle" nzVertical="true">
+    <div nz-flex-item>
+      <app-dynamic-form [fields]="fields" layout="vertical" [gutter]="8"></app-dynamic-form>
+    </div>
+    <div nz-flex-item>
+      <button type="button" nz-button nzType="primary" (click)="filter()" [disabled]="!dynamicForm().valid()">
+        Filtrar
+      </button>
+      <button type="button" nz-button (click)="clear()">Limpiar</button>
+    </div>
+    <div nz-flex-item>
+      <app-dynamic-table
+        [data]="dataAuthorizations()"
+        [columns]="columns()"
+        [trackBy]="trackBy"
+        [loading]="dataAuthorizationsLoading()"
+        [pageIndex]="query().pageIndex"
+        [pageSize]="query().pageSize"
+        [total]="dataAuthorizationsTotal()"
+        [pageSizeOptions]="[5, 10, 25, 50]"
+        [rowActions]="actions"
+        (queryChange)="loadAuthorizations($event)"
+      ></app-dynamic-table>
+    </div>
+  </div>
+  <!-- Status template for the dynamic table -->
+  <ng-template #statusTemplate let-row>
+    @if(row.status == 'cancelled' || row.status == 'rejected' || row.status == 'cancellation_failed' || row.status ==
+    'authorization_failed'){
+    <nz-tag nzColor="red">
+      {{ getAuthorizationStatusLabel(row.status) }}
+    </nz-tag>
+    }@else if(row.status == 'authorizing'){
+    <nz-tag nzColor="orange">
+      {{ getAuthorizationStatusLabel(row.status) }}
+    </nz-tag>
+    }@else if(row.status == 'accepted' || row.status == 'authorized' || row.status == 'notified'){
+    <nz-tag nzColor="green">
+      {{ getAuthorizationStatusLabel(row.status) }}
+    </nz-tag>
+    }@else{
+    {{ getAuthorizationStatusLabel(row.status) }}
+    }
+  </ng-template>
+  <ng-template #actions let-row let-index="index">
+    <button nz-button nzSize="small" [nzType]="'primary'" (click)="showModal(row)" nz-tooltip nzTooltipTitle="Ver Logs">
+      <nz-icon nzType="unordered-list" nzTheme="outline" />
+    </button>
+  </ng-template>
+
+  <!-- modal  -->
+  <nz-modal
+    [nzVisible]="isVisible()"
+    [nzFooter]="null"
+    nzTitle="Logs de Referencia #{{ selectedReference() }}"
+    (nzOnCancel)="handleCancel()"
+    nzCancelText="Cerrar"
+    nzWidth="980px"
+  >
+    <ng-container *nzModalContent>
+      <app-list-authorization-logs [filters]="{ reference: selectedReference() }"></app-list-authorization-logs>
+    </ng-container>
+  </nz-modal>
+</nz-card>

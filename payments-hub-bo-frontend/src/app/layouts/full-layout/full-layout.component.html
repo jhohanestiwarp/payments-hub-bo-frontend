@@ -1,0 +1,39 @@
+<div
+  class="common-layout"
+  [ngClass]="{
+    'is-folded': isFolded,
+    'is-side-nav-dark': isSideNavDark,
+    'is-expand': isExpand
+  }"
+>
+  <apap-header
+    [images]="images"
+    [user]="user"
+    (onLogout)="logout()"
+    (isFoldedOutput)="(isFolded)"
+    (isExpandOutput)="(isExpand)"
+    [(isFolded)]="isFolded"
+    [(isExpand)]="isExpand"
+    [(quickViewVisible)]="quickViewVisible"
+  >
+    <apap-modules-view [modulesItems]="modulesItems"></apap-modules-view>
+  </apap-header>
+
+  <apap-side-nav
+    [dataMenu]="menuItems"
+    [(isFolded)]="isFolded"
+    [(isExpand)]="isExpand"
+    [isSideNavDark]="isSideNavDark"
+    [menuClick]="onMenuClick.bind(this)"
+  ></apap-side-nav>
+
+  <div class="page-container">
+    <div class="main-content">
+      @if (isBreadcrumbShowing) {
+      <div class="main-content-header"></div>
+      }
+      <router-outlet></router-outlet>
+    </div>
+    <apap-footer [date]="date"></apap-footer>
+  </div>
+</div>
